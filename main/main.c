@@ -14,7 +14,9 @@
 #include "control/control_callback.h"
 
 #include "esp_intr_alloc.h"
+#include "esp_err.h"
 #include "esp_log.h"
+#include "esp_pm.h"
 #include "esp_task_wdt.h"
 
 #define TAG "[MKBOT] "
@@ -97,6 +99,7 @@ static void uart_console_task(void* arg) {
 
 void app_main(void) {
   ESP_LOGI(TAG, "Hello from MOKUKU ROBOT %s!", MOKUKU_VERSION);
+
   SetUpLed();
   InitializeMotor();
 
@@ -111,6 +114,6 @@ void app_main(void) {
   while (1) {
     int64_t boottime_ms = esp_timer_get_time();
     UpdateLed(boottime_ms);
-    vTaskDelay(pdMS_TO_TICKS(100));
+    vTaskDelay(pdMS_TO_TICKS(500));
   }
 }

@@ -38,6 +38,10 @@ static void motor_pin_init() {
 }
 
 static void motor_pwm_init() {
+  if (MOTOR_PWM_PIN == GPIO_NUM_NC) {
+    return;
+  }
+
   ledc_timer_config_t timer = {
       .speed_mode = LEDC_LOW_SPEED_MODE,
       .timer_num = LEDC_TIMER_0,
@@ -60,6 +64,10 @@ static void motor_pwm_init() {
 }
 
 static void motor_set_speed(int speed) {
+  if (MOTOR_PWM_PIN == GPIO_NUM_NC) {
+    return;
+  }
+
   if (speed < 0) speed = 0;
   if (speed > 255) speed = 255;
   ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, speed);
@@ -148,7 +156,7 @@ void ControlSingleMotor(char motor_id, int dir, int speed) {
 
 void ControlMessageCallback(int len, const uint8_t* value) {
   uint8_t message_type = value[0];
-  int speed = 255;
+  int speed = 200;
   switch (message_type) {
     case 66:
       esp_restart();
@@ -194,7 +202,7 @@ void SetUpLed() {
 }
 
 void UpdateLed(int64_t boottime_ms) {
-  if (boottime_ms - led_updated_time_ > 500000) {
+  if (boottime_ms - led_updated_time_ > 1000000) {
     gpio_set_level(LED_PIN, LED_LIGHT_OFF);
     led_updated_time_ = boottime_ms;
     stop();

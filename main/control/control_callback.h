@@ -22,6 +22,7 @@
 #define MOTOR_A_BIN2_PIN GPIO_NUM_33
 #define MOTOR_A_BIN1_PIN GPIO_NUM_32
 
+// #define MOTOR_PWM_PIN GPIO_NUM_NC
 #define MOTOR_PWM_PIN GPIO_NUM_27
 
 void SetUpLed();

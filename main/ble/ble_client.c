@@ -165,8 +165,8 @@ static esp_ble_adv_data_t adv_data = {
     .set_scan_rsp = false,
     .include_name = true,
     .include_txpower = false,
-    .min_interval = ESP_BLE_GAP_CONN_ITVL_MS(7.5),  // slave connection min interval
-    .max_interval = ESP_BLE_GAP_CONN_ITVL_MS(20),   // slave connection max interval
+    .min_interval = ESP_BLE_GAP_CONN_ITVL_MS(45),  // slave connection min interval
+    .max_interval = ESP_BLE_GAP_CONN_ITVL_MS(75),  // slave connection max interval
     .appearance = 0x00,
     .manufacturer_len = 0,        // TEST_MANUFACTURER_DATA_LEN,
     .p_manufacturer_data = NULL,  //&test_manufacturer[0],
@@ -180,7 +180,7 @@ static esp_ble_adv_data_t adv_data = {
 static esp_ble_adv_data_t scan_rsp_data = {
     .set_scan_rsp = true,
     .include_name = true,
-    .include_txpower = true,
+    .include_txpower = false,
     //.min_interval = 0x0006,
     //.max_interval = 0x0010,
     .appearance = 0x00,
@@ -196,8 +196,8 @@ static esp_ble_adv_data_t scan_rsp_data = {
 #endif /* CONFIG_SET_RAW_ADV_DATA */
 
 static esp_ble_adv_params_t adv_params = {
-    .adv_int_min = ESP_BLE_GAP_ADV_ITVL_MS(20),
-    .adv_int_max = ESP_BLE_GAP_ADV_ITVL_MS(40),
+    .adv_int_min = ESP_BLE_GAP_ADV_ITVL_MS(200),
+    .adv_int_max = ESP_BLE_GAP_ADV_ITVL_MS(400),
     .adv_type = ADV_TYPE_IND,
     .own_addr_type = BLE_ADDR_TYPE_PUBLIC,
     //.peer_addr            =
@@ -607,10 +607,10 @@ static void gatts_profile_a_event_handler(esp_gatts_cb_event_t event, esp_gatt_i
       memcpy(conn_params.bda, param->connect.remote_bda, sizeof(esp_bd_addr_t));
       /* For the IOS system, please reference the apple official documents about the ble connection
        * parameters restrictions. */
-      conn_params.latency = 0;
-      conn_params.max_int = 0x20;  // max_int = 0x20*1.25ms = 40ms
-      conn_params.min_int = 0x10;  // min_int = 0x10*1.25ms = 20ms
-      conn_params.timeout = 400;   // timeout = 400*10ms = 4000ms
+      conn_params.latency = 4;
+      conn_params.max_int = 0x3c;  // max_int = 0x3c*1.25ms = 75ms
+      conn_params.min_int = 0x24;  // min_int = 0x24*1.25ms = 45ms
+      conn_params.timeout = 600;   // timeout = 600*10ms = 6000ms
       ESP_LOGI(GATTS_TAG, "A Connected, conn_id %u, remote " ESP_BD_ADDR_STR "",
                param->connect.conn_id, ESP_BD_ADDR_HEX(param->connect.remote_bda));
       gl_profile_tab[PROFILE_A_APP_ID].conn_id = param->connect.conn_id;
@@ -862,6 +862,12 @@ void ObdBleClientSetup() {
     ESP_LOGE(GATTS_TAG, "%s enable bluetooth failed: %s", __func__, esp_err_to_name(ret));
     return;
   }
+
+  ret = esp_bt_sleep_enable();
+  if (ret) {
+    ESP_LOGW(GATTS_TAG, "enable BT modem sleep failed: %s", esp_err_to_name(ret));
+  }
+
   // Note: Avoid performing time-consuming operations within callback functions.
   ret = esp_ble_gatts_register_callback(gatts_event_handler);
   if (ret) {
@@ -883,7 +889,7 @@ void ObdBleClientSetup() {
     ESP_LOGE(GATTS_TAG, "gatts app register error, error code = %x", ret);
     return;
   }
-  esp_err_t local_mtu_ret = esp_ble_gatt_set_local_mtu(500);
+  esp_err_t local_mtu_ret = esp_ble_gatt_set_local_mtu(185);
   if (local_mtu_ret) {
     ESP_LOGE(GATTS_TAG, "set local  MTU failed, error code = %x", local_mtu_ret);
   }
